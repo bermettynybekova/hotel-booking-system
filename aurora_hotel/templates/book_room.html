@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="booking-page">
+    <div class="booking-card">
+        <div class="booking-header">
+            <div>
+                <p class="price-note">Номер {{ room.room_number }} · {{ room.get_type_display }}</p>
+                <h1>{{ room.name }}</h1>
+                <p class="booking-subtitle">Комфортный номер для {{ room.capacity_display }}. Стоимость за ночь: <strong>${{ room.price }}</strong>.</p>
+            </div>
+            <div class="booking-status">
+                <span>Статус: <strong>Ожидает подтверждения</strong></span>
+            </div>
+        </div>
+
+        {% if error_message %}
+            <div class="availability-note no-rooms">{{ error_message }}</div>
+        {% endif %}
+
+        <form method="POST" class="booking-form">
+            {% csrf_token %}
+            <div class="booking-fields">
+                <div class="room-search-field">
+                    <label for="check_in">Заезд</label>
+                    <input type="date" id="check_in" name="check_in" value="{{ check_in }}" min="{{ today }}" required>
+                </div>
+                <div class="room-search-field">
+                    <label for="check_out">Выезд</label>
+                    <input type="date" id="check_out" name="check_out" value="{{ check_out }}" min="{{ today }}" required>
+                </div>
+                <div class="room-search-field">
+                    <label for="guests">Гости</label>
+                    <input type="number" id="guests" name="guests" value="{{ guests|default:'1' }}" min="1" max="4" required>
+                </div>
+            </div>
+
+            <button type="submit" class="search-btn">Подтвердить бронирование</button>
+        </form>
+
+        <div class="room-features" style="margin-top: 20px;">
+            {% for feature in room.features %}
+            <span class="feature-tag">{{ feature }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

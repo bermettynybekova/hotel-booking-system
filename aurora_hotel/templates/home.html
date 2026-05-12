@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <img id="hero-image" src="{% static 'images/slide1.jpeg' %}" alt="Hotel">
+
+    <div class="hero-content">
+        <h1>Добро пожаловать в Aurora Hotel</h1>
+        <p>Комфорт, элегантность и современный стиль</p>
+    </div>
+</section>
+
+<!-- ROOMS -->
+<section class="rooms">
+  <h2>Наши номера</h2>
+  <div class="cards">
+      <div class="card">
+          <img src="{% static 'images/room1.jpeg' %}" alt="">
+          <div class="card-content">
+              <h3>Standard</h3>
+              <p>Уютный номер для комфортного отдыха.</p>
+          </div>
+      </div>
+
+      <div class="card">
+          <img src="{% static 'images/room2.jpeg' %}" alt="">
+          <div class="card-content">
+              <h3>Deluxe</h3>
+              <p>Просторный номер с роскошными деталями.</p>
+          </div>
+      </div>
+
+      <div class="card">
+          <img src="{% static 'images/room3.jpeg' %}" alt="">
+          <div class="card-content">
+              <h3>Suite</h3>
+              <p>Идеально подходит для тех, кто ценит комфорт.</p>
+          </div>
+      </div>
+  </div>
+</section>
+
+<!-- SLIDER SCRIPT (MUST BE HERE) -->
+<script>
+    const images = [
+        "{% static 'images/slide1.jpeg' %}",
+        "{% static 'images/slide2.jpeg' %}",
+        "{% static 'images/slide3.jpeg' %}"
+    ];
+
+    let index = 0;
+    const heroImage = document.getElementById("hero-image");
+
+    heroImage.style.opacity = 1;
+
+    setInterval(() => {
+        heroImage.style.opacity = 0;
+
+        setTimeout(() => {
+            index = (index + 1) % images.length;
+            heroImage.src = images[index];
+            heroImage.style.opacity = 1;
+        }, 500);
+
+    }, 5000);
+</script>
+{% endblock %}

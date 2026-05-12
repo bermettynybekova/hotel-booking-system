@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>🛏️ Rooms Management</h1>
+        <a href="{% url 'dashboard' %}" class="admin-btn-primary">Back to Dashboard</a>
+    </div>
+
+    {% for room_type, rooms in rooms_by_type.items %}
+        <div class="room-type-section">
+            <h2 class="room-type-title">
+                {% if room_type == 'standard' %}🏠 Standard Rooms{% endif %}
+                {% if room_type == 'deluxe' %}👑 Deluxe Rooms{% endif %}
+                {% if room_type == 'suite' %}💎 Suite Rooms{% endif %}
+                {% if room_type == 'economy' %}💵 Economy Rooms{% endif %}
+                {% if room_type == 'family' %}👨‍👩‍👧‍👦 Family Rooms{% endif %}
+                <span class="room-count">({{ rooms.count }})</span>
+            </h2>
+
+            <div class="rooms-table-wrapper">
+                <table class="rooms-table">
+                    <thead>
+                        <tr>
+                            <th>Room #</th>
+                            <th>Type</th>
+                            <th>Capacity</th>
+                            <th>Price/Night</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for room in rooms %}
+                        <tr class="{% if not room.is_available %}unavailable{% endif %}">
+                            <td class="room-number"><strong>{{ room.room_number }}</strong></td>
+                            <td>{{ room.get_type_display }}</td>
+                            <td>
+                                {% if room.max_capacity > room.capacity %}
+                                    {{ room.capacity }}-{{ room.max_capacity }} people
+                                {% else %}
+                                    {{ room.capacity }} people
+                                {% endif %}
+                            </td>
+                            <td class="price">${{ room.price }}</td>
+                            <td>
+                                {% if room.is_available %}
+                                    <span class="status-badge available">Available</span>
+                                {% else %}
+                                    <span class="status-badge unavailable">Unavailable</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'room_detail' room.id %}" class="btn-small">View</a>
+                                {% if room.type != 'deluxe' %}
+                                <a href="{% url 'delete_room' room.id %}" class="btn-small btn-delete" onclick="return confirm('Delete this room?');">Delete</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<style>
+.admin-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    background: #f5f7fa;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.admin-header h1 {
+    font-size: 2.8rem;
+    color: #1a1a1a;
+}
+
+.admin-btn-primary {
+    padding: 14px 28px;
+    background: linear-gradient(135deg, #c9a75e 0%, #d4b570 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.admin-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(201, 167, 94, 0.3);
+}
+
+.room-type-section {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.room-type-title {
+    font-size: 1.8rem;
+    color: #1a1a1a;
+    margin: 0 0 25px 0;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.room-count {
+    background: #f0f0f0;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #555;
+}
+
+.rooms-table-wrapper {
+    overflow-x: auto;
+}
+
+.rooms-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.rooms-table thead {
+    background: #f5f7fa;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.rooms-table th {
+    padding: 15px;
+    text-align: left;
+    font-weight: 700;
+    color: #555;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.rooms-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.rooms-table tbody tr {
+    transition: background 0.2s;
+}
+
+.rooms-table tbody tr:hover {
+    background: #f9f9f9;
+}
+
+.rooms-table tbody tr.unavailable {
+    opacity: 0.6;
+    background: #f5f5f5;
+}
+
+.room-number {
+    font-size: 1.1rem;
+    color: #c9a75e;
+}
+
+.price {
+    font-weight: 700;
+    color: #27ae60;
+    font-size: 1.05rem;
+}
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-badge.available {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-badge.unavailable {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.btn-small {
+    padding: 6px 14px;
+    background: #3498db;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: 0.3s;
+        margin-right: 8px;
+    }
+
+    .btn-small.btn-delete {
+        background: #e74c3c;
+    }
+
+    .btn-small.btn-delete:hover {
+        background: #c0392b;
+    }
+
+    .btn-small:hover {
+        background: #2980b9;
+    }
+</style>
+{% endblock %}

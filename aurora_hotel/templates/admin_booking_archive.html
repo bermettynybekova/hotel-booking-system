@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>📚 Booking Archive</h1>
+        <div>
+            <a href="{% url 'dashboard' %}" class="admin-btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="booking-filter-bar">
+        <a href="{% url 'booking_archive' %}" class="filter-btn {% if not selected_status %}active{% endif %}">All ({{ status_counts.pending|add:status_counts.confirmed|add:status_counts.cancelled }})</a>
+        <a href="{% url 'booking_archive' %}?status=pending" class="filter-btn {% if selected_status == 'pending' %}active{% endif %}">Pending / Waiting ({{ status_counts.pending }})</a>
+        <a href="{% url 'booking_archive' %}?status=confirmed" class="filter-btn {% if selected_status == 'confirmed' %}active{% endif %}">Confirmed ({{ status_counts.confirmed }})</a>
+        <a href="{% url 'booking_archive' %}?status=cancelled" class="filter-btn {% if selected_status == 'cancelled' %}active{% endif %}">Cancelled ({{ status_counts.cancelled }})</a>
+    </div>
+
+    <div class="archive-table-wrapper">
+        <table class="archive-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Room</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Status</th>
+                    <th>Cancelled</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{% if booking.user %}{{ booking.user.username }}{% else %}Guest{% endif %}</td>
+                    <td>{% if booking.room %}{{ booking.room.name }}{% else %}Unknown room{% endif %}</td>
+                    <td>{{ booking.check_in }}</td>
+                    <td>{{ booking.check_out }}</td>
+                    <td>{{ booking.get_status_display }}</td>
+                    <td>{% if booking.status == 'cancelled' and booking.cancelled_by_user %}User{% elif booking.status == 'cancelled' %}Admin{% else %}-{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding: 24px;">No bookings found for this filter.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.admin-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    background: #f5f7fa;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.admin-header h1 {
+    font-size: 2.4rem;
+    color: #1a1a1a;
+}
+
+.booking-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.filter-btn {
+    display: inline-block;
+    padding: 12px 20px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    color: #333;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+    background: #c9a75e;
+    color: #fff;
+    border-color: #b08a4e;
+}
+
+.archive-table-wrapper {
+    overflow-x: auto;
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.archive-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.archive-table th,
+.archive-table td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    font-size: 0.95rem;
+}
+
+.archive-table th {
+    background: #fafafa;
+    font-weight: 700;
+}
+
+.archive-table tr:hover {
+    background: #f9f9f9;
+}
+</style>
+
+{% endblock %}

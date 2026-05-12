@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>My Bookings</h1>
+
+{% for booking in bookings %}
+    {% if booking.status == 'confirmed' %}
+        <div class="site-notification-card">
+            <strong>Booking confirmed:</strong>
+            <p>{{ booking.site_message }}</p>
+            <a href="{% url 'cancel_my_booking' booking.id %}" class="booking-cancel-link">Cancel booking</a>
+        </div>
+    {% endif %}
+{% endfor %}
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Room</th>
+        <th>Check-in</th>
+        <th>Check-out</th>
+        <th>Guests</th>
+        <th>Status</th>
+    </tr>
+    {% for booking in bookings %}
+    <tr>
+        <td>{{ booking.room.name }}</td>
+        <td>{{ booking.check_in }}</td>
+        <td>{{ booking.check_out }}</td>
+        <td>{{ booking.number_of_guests }}</td>
+        <td>
+            {% if booking.status == 'pending' %}
+                <span style="color: orange;">Pending - Waiting for admin confirmation</span>
+            {% elif booking.status == 'confirmed' %}
+                <span style="color: green;">Confirmed</span>
+            {% elif booking.status == 'cancelled' %}
+                <span style="color: red;">Cancelled</span>
+            {% else %}
+                {{ booking.status }}
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No bookings yet. <a href="{% url 'rooms' %}">Book a room</a></td></tr>
+    {% endfor %}
+</table>
+
+<style>
+.site-notification-card {
+    border: 1px solid #c9a75e;
+    background: #fff9e7;
+    padding: 18px 22px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+.site-notification-card strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #4a4a4a;
+}
+
+    .booking-cancel-link {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 8px 14px;
+        background: #dc3545;
+        color: #fff;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+
+    .booking-cancel-link:hover {
+        background: #c82333;
+    }
+{% endblock %}

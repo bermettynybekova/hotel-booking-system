@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Aurora Hotel</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">Aurora Hotel</div>
+
+    <ul>
+        <li><a href="/">Главная</a></li>
+        <li><a href="/about/">О нас</a></li>
+        <li><a href="/rooms/">Номера</a></li>
+        <li><a href="/services/">Услуги</a></li>
+        <li><a href="/restaurant/">Ресторан</a></li>
+        <li><a href="/vacancy/">Вакансии</a></li>
+        <li><a href="/contacts/">Контакты</a></li>
+
+        <!-- AUTH SYSTEM -->
+        {% if user.is_authenticated %}
+            <li class="user-menu">
+                <a href="#" title="{{ user.username }}">👤 {{ user.username }}</a>
+                <ul class="dropdown">
+                    <li><a href="/logout/">Выйти</a></li>
+                </ul>
+            </li>
+        {% else %}
+            <li><a href="/register/">Регистрация</a></li>
+            <li><a href="/login/">Вход</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<!-- MESSAGES -->
+{% if messages %}
+<div style="position:fixed; top:80px; left:50%; transform:translateX(-50%); z-index:9999;">
+    {% for message in messages %}
+        <div style="
+            background:white;
+            padding:12px 20px;
+            margin-bottom:10px;
+            border-radius:10px;
+            box-shadow:0 5px 20px rgba(0,0,0,0.15);
+            text-align:center;
+            min-width:250px;
+        ">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- PAGE CONTENT -->
+<div class="page-wrapper">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

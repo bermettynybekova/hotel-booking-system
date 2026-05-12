@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="admin-container">
+    <div class="room-detail-header">
+        <div>
+            <h1>🛏️ Room {{ room.room_number }}</h1>
+            <p class="room-type-label">{{ room.get_type_display }} Room</p>
+        </div>
+        <div>
+            <a href="{% url 'rooms_management' %}" class="btn-back">← Back to Rooms</a>
+            {% if room.type != 'deluxe' %}
+            <a href="{% url 'delete_room' room.id %}" class="btn-delete" onclick="return confirm('Delete this room?');">Delete Room</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="room-detail-grid">
+        <div class="room-info-card">
+            <h2>Room Information</h2>
+            <div class="info-group">
+                <label>Room Number</label>
+                <p>{{ room.room_number }}</p>
+            </div>
+            <div class="info-group">
+                <label>Type</label>
+                <p>{{ room.get_type_display }}</p>
+            </div>
+            <div class="info-group">
+                <label>Capacity</label>
+                <p>
+                    {% if room.max_capacity > room.capacity %}
+                        {{ room.capacity }}-{{ room.max_capacity }} people
+                    {% else %}
+                        {{ room.capacity }} people
+                    {% endif %}
+                </p>
+            </div>
+            <div class="info-group">
+                <label>Price per Night</label>
+                <p class="price-tag">${{ room.price }}</p>
+            </div>
+            <div class="info-group">
+                <label>Status</label>
+                <p>
+                    {% if room.is_available %}
+                        <span class="status-badge available">✓ Available</span>
+                    {% else %}
+                        <span class="status-badge unavailable">✗ Unavailable</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="room-bookings-card">
+            <h2>Bookings for This Room</h2>
+            {% if bookings %}
+                <div class="bookings-list">
+                    {% for booking in bookings %}
+                    <div class="booking-item">
+                        <div class="booking-guest">
+                            <strong>{{ booking.user.username }}</strong>
+                            <span class="booking-dates">{{ booking.check_in }} → {{ booking.check_out }}</span>
+                        </div>
+                        <div class="booking-status">
+                            <span class="status status-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-bookings">No bookings for this room yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if room.type == 'standard' %}
+    <div class="pricing-info">
+        <h3>💰 Standard Room Pricing</h3>
+        <div class="pricing-grid">
+            <div class="pricing-item">
+                <p class="pricing-label">1 Person</p>
+                <p class="pricing-value">$140</p>
+            </div>
+            <div class="pricing-item">
+                <p class="pricing-label">2 People</p>
+                <p class="pricing-value">$155 (+$15 breakfast)</p>
+            </div>
+            <div class="pricing-item">
+                <p class="pricing-label">3 People</p>
+                <p class="pricing-value">$170 (+$30 breakfast)</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if room.type == 'deluxe' %}
+    <div class="pricing-info">
+        <h3>💰 Deluxe Room Pricing</h3>
+        <div class="pricing-grid">
+            <div class="pricing-item">
+                <p class="pricing-label">1 Person</p>
+                <p class="pricing-value">$170</p>
+            </div>
+            <div class="pricing-item">
+                <p class="pricing-label">2 People</p>
+                <p class="pricing-value">$185 (+$15 breakfast)</p>
+            </div>
+            <div class="pricing-item">
+                <p class="pricing-label">3 People</p>
+                <p class="pricing-value">$200 (+$30 breakfast)</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if room.type == 'suite' %}
+    <div class="pricing-info">
+        <h3>💰 Suite Room Pricing</h3>
+        <div class="pricing-grid">
+            <div class="pricing-item">
+                <p class="pricing-label">1 Person</p>
+                <p class="pricing-value">$200</p>
+            </div>
+            <div class="pricing-item">
+                <p class="pricing-label">2 People</p>
+                <p class="pricing-value">$215 (+$15 breakfast)</p>
+            </div>
+            <div class="pricing-item">
+                <p class="pricing-label">3 People</p>
+                <p class="pricing-value">$230 (+$30 breakfast)</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if room.type == 'economy' %}
+    <div class="pricing-info">
+        <h3>💰 Economy Room Pricing</h3>
+        <div class="pricing-grid">
+            <div class="pricing-item">
+                <p class="pricing-label">1 Person</p>
+                <p class="pricing-value">$80</p>
+            </div>
+            <div class="pricing-item">
+                <p class="pricing-label">2 People</p>
+                <p class="pricing-value">$95 (+$15 breakfast)</p>
+            </div>
+            <div class="pricing-item">
+                <p class="pricing-label">3 People</p>
+                <p class="pricing-value">$110 (+$30 breakfast)</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if room.type == 'family' %}
+    <div class="pricing-info">
+        <h3>💰 Family Room Pricing</h3>
+        <div class="pricing-grid">
+            <div class="pricing-item">
+                <p class="pricing-label">2 People</p>
+                <p class="pricing-value">$150</p>
+            </div>
+            <div class="pricing-item">
+                <p class="pricing-label">3 People</p>
+                <p class="pricing-value">$165 (+$15)</p>
+            </div>
+            <div class="pricing-item">
+                <p class="pricing-label">4 People</p>
+                <p class="pricing-value">$180 (+$30)</p>
+            </div>
+            <div class="pricing-item">
+                <p class="pricing-label">Kids &lt;12</p>
+                <p class="pricing-value">Free Breakfast ✓</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.admin-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    background: #f5f7fa;
+}
+
+.room-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 40px;
+}
+
+.room-detail-header h1 {
+    font-size: 2.8rem;
+    color: #1a1a1a;
+    margin: 0;
+}
+
+.room-type-label {
+    font-size: 1.1rem;
+    color: #c9a75e;
+    margin: 8px 0 0 0;
+    font-weight: 600;
+}
+
+.btn-back {
+    padding: 12px 24px;
+    background: #555;
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.btn-delete {
+    padding: 12px 24px;
+    background: #e74c3c;
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 600;
+    margin-left: 12px;
+    transition: 0.3s;
+}
+
+.btn-delete:hover {
+    background: #c0392b;
+}
+
+.btn-back:hover {
+    background: #333;
+}
+
+.room-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+@media (max-width: 900px) {
+    .room-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.room-info-card, .room-bookings-card {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.room-info-card h2, .room-bookings-card h2 {
+    font-size: 1.5rem;
+    color: #1a1a1a;
+    margin: 0 0 25px 0;
+}
+
+.info-group {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.info-group:last-child {
+    border-bottom: none;
+}
+
+.info-group label {
+    display: block;
+    font-weight: 700;
+    color: #666;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.info-group p {
+    font-size: 1.1rem;
+    color: #1a1a1a;
+    margin: 0;
+}
+
+.price-tag {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #27ae60;
+}
+
+.status-badge {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: inline-block;
+}
+
+.status-badge.available {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-badge.unavailable {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.bookings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.booking-item {
+    background: #f9f9f9;
+    padding: 15px;
+    border-radius: 12px;
+    border-left: 4px solid #c9a75e;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.booking-guest strong {
+    display: block;
+    font-size: 1rem;
+    margin-bottom: 5px;
+}
+
+.booking-dates {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.booking-status {
+    text-align: right;
+}
+
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-confirmed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-cancelled {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.no-bookings {
+    color: #999;
+    text-align: center;
+    padding: 20px;
+    font-style: italic;
+}
+
+.pricing-info {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    margin-bottom: 30px;
+}
+
+.pricing-info h3 {
+    font-size: 1.5rem;
+    color: #1a1a1a;
+    margin: 0 0 25px 0;
+}
+
+.pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+}
+
+.pricing-item {
+    background: linear-gradient(135deg, #f8f9fa 0%, #f0f1f3 100%);
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #e0e0e0;
+}
+
+.pricing-label {
+    font-size: 0.9rem;
+    color: #666;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+}
+
+.pricing-value {
+    font-size: 1.5rem;
+    color: #27ae60;
+    font-weight: 800;
+    margin: 0;
+}
+</style>
+
+{% endblock %}

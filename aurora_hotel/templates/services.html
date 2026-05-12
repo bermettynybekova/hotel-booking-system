@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="services-page">
+
+    <h1 class="title">Our Services</h1>
+
+    <div class="services-grid">
+
+        {% for s in services %}
+        <div class="service-card">
+
+            <div class="service-icon">{{ s.icon }}</div>
+
+            <h2>{{ s.name }}</h2>
+            <p>{{ s.desc }}</p>
+
+            {% if s.name == "Reception" %}
+                <a href="tel:{{ s.phone }}" class="btn">📞 Call Reception</a>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <div class="services-footer-container">
+        <p class="services-footer">📞 If you want to order any of this service write or call to our reception</p>
+    </div>
+
+</section>
+
+{% endblock %}

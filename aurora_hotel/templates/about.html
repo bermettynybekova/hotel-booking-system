@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- HERO SECTION WITH LOGO -->
+<section class="about-hero">
+    <div class="overlay"></div>
+
+    <div class="hero-inner">
+
+        <!-- LOGO BLOCK -->
+        <div class="hero-logo fade-item">
+            <img src="{% static 'images/logo.png' %}" alt="Aurora Hotel Logo">
+        </div>
+
+        <!-- TITLE -->
+        <div class="about-hero-content fade-item">
+            <h1>О нас</h1>
+            <p>История, вдохновлённая сиянием</p>
+        </div>
+    </div>
+</section>
+
+
+<!-- MAIN INFO SECTION -->
+<section class="about-section">
+    <div class="about-container">
+
+        <div class="intro-block fade-item">
+            <h2>Наша история</h2>
+            <div class="line"></div>
+        </div>
+
+        <div class="text-block fade-item">
+            <p>
+                <strong>Aurora Hotel</strong> — это не просто отель.  
+                Это пространство, созданное для тех, кто ценит красоту, комфорт и атмосферу спокойствия.
+            </p>
+            <p>
+                Идея нашего отеля родилась из восхищения северным сиянием — природным феноменом,
+                который сочетает в себе магию, энергию и вдохновение.  
+                Именно поэтому мы выбрали имя <em>Aurora</em>, что означает «заря» и «новое начало».
+            </p>
+        </div>
+
+        <div class="features fade-item">
+            <h3>Что делает нас особенными?</h3>
+
+            <ul>
+                <li>Элегантные номера премиум‑класса с индивидуальным дизайном;</li>
+                <li>Ресторан авторской кухни с уникальной атмосферой;</li>
+                <li>SPA‑центр, созданный для восстановления тела и души;</li>
+                <li>Тёплая забота и искреннее отношение к каждому гостю.</li>
+            </ul>
+        </div>
+
+        <p class="signature fade-item">
+            Ваш комфорт — наша страсть.
+        </p>
+
+    </div>
+</section>
+
+
+<!-- SCROLL ANIMATION SCRIPT -->
+<script>
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.fade-item').forEach(el => observer.observe(el));
+</script>
+
+{% endblock %}

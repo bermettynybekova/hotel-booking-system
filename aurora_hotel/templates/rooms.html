@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<section class="rooms-section">
+    <div class="rooms-header">
+        <h1>Наши номера</h1>
+        <p>Выберите даты заезда, выезда и количество гостей. После этого система покажет доступные номера.</p>
+    </div>
+
+    <div class="room-search-panel">
+        <form method="get" class="room-search-form">
+            <div class="room-search-field">
+                <label for="check_in">Заезд</label>
+                <input type="date" id="check_in" name="check_in" value="{{ check_in }}" min="{{ today }}" required>
+            </div>
+            <div class="room-search-field">
+                <label for="check_out">Выезд</label>
+                <input type="date" id="check_out" name="check_out" value="{{ check_out }}" min="{{ today }}" required>
+            </div>
+            <div class="room-search-field room-guest-field">
+                <label for="guests">Гости</label>
+                <select id="guests" name="guests">
+                    <option value="" {% if not guests %}selected{% endif %}>Выберите гостей</option>
+                    <option value="1" {% if guests == '1' %}selected{% endif %}>1 взрослый</option>
+                    <option value="2" {% if guests == '2' %}selected{% endif %}>2 взрослых</option>
+                    <option value="3" {% if guests == '3' %}selected{% endif %}>3 взрослых</option>
+                    <option value="4" {% if guests == '4' %}selected{% endif %}>4 взрослых</option>
+                </select>
+            </div>
+            <div class="room-search-field room-type-field">
+                <label for="room_type">Тип номера</label>
+                <select id="room_type" name="room_type">
+                    <option value="" {% if not room_type %}selected{% endif %}>Все</option>
+                    <option value="standard" {% if room_type == 'standard' %}selected{% endif %}>Standard</option>
+                    <option value="deluxe" {% if room_type == 'deluxe' %}selected{% endif %}>Deluxe</option>
+                    <option value="suite" {% if room_type == 'suite' %}selected{% endif %}>Suite</option>
+                    <option value="family" {% if room_type == 'family' %}selected{% endif %}>Family</option>
+                    <option value="economy" {% if room_type == 'economy' %}selected{% endif %}>Economy</option>
+                </select>
+            </div>
+            <button type="submit" class="search-btn">Показать номера</button>
+        </form>
+    </div>
+
+    {% if error_message %}
+        <div class="availability-note no-rooms">{{ error_message }}</div>
+    {% endif %}
+
+    {% if show_rooms %}
+        {% if rooms %}
+            <div class="availability-note">
+                Доступные номера для: <strong>{{ check_in }}</strong> — <strong>{{ check_out }}</strong>{% if guests %}, <strong>{{ guests }} гостя(ей)</strong>{% endif %}.
+            </div>
+            <div class="modern-room-grid">
+                {% for room in rooms %}
+                <div class="modern-room-card">
+                    <div class="room-image-wrapper">
+                        {% if room.type == 'standard' %}
+                            <img src="{% static 'images/room1.jpeg' %}" alt="{{ room.name }}" class="room-image">
+                        {% elif room.type == 'deluxe' %}
+                            <img src="{% static 'images/room2.jpeg' %}" alt="{{ room.name }}" class="room-image">
+                        {% elif room.type == 'suite' %}
+                            <img src="{% static 'images/room3.jpeg' %}" alt="{{ room.name }}" class="room-image">
+                        {% elif room.type == 'family' %}
+                            <img src="{% static 'images/room4.jpg' %}" alt="{{ room.name }}" class="room-image">
+                        {% elif room.type == 'economy' %}
+                            <img src="{% static 'images/room5.png' %}" alt="{{ room.name }}" class="room-image">
+                        {% else %}
+                            <img src="https://via.placeholder.com/450x300?text={{ room.name }}" alt="{{ room.name }}" class="room-image">
+                        {% endif %}
+                        <div class="room-badge">{{ room.type|upper }}</div>
+                    </div>
+
+                    <div class="room-content">
+                        <div class="room-title-section">
+                            <div>
+                                <h2>{{ room.name }}</h2>
+                                <p class="price-note">Номер {{ room.room_number }} · {{ room.capacity_display }}</p>
+                            </div>
+                            <span class="room-capacity">👥 {{ room.capacity_display }}</span>
+                        </div>
+
+                        <div class="room-price-section">
+                            <div class="price">${{ room.price }}</div>
+                            <p class="price-note">{{ room.price_note }}</p>
+                        </div>
+
+                        {% if room.features %}
+                        <div class="room-features">
+                            {% for f in room.features %}
+                            <span class="feature-tag">{{ f }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <a href="{% url 'book_room' room.id %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="modern-book-btn">
+                            Забронировать
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="availability-note no-rooms">
+                К сожалению, нет доступных номеров для выбранных дат и гостей. Попробуйте изменить параметры поиска.
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="availability-note">
+            Выберите даты и количество гостей, чтобы увидеть доступные номера.
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}
